@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 export const metadata: Metadata = {
   title: 'GuardWise AI - Your Digital Security Companion',
@@ -21,10 +22,12 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body selection:bg-primary/30 selection:text-primary">
-        <div className="min-h-screen flex flex-col">
-          {children}
-        </div>
-        <Toaster />
+        <LanguageProvider>
+          <div className="min-h-screen flex flex-col">
+            {children}
+          </div>
+          <Toaster />
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for detecting and explaining transaction risks.
@@ -18,6 +19,7 @@ const TransactionRiskExplanationInputSchema = z.object({
   location: z.string().optional().describe('The geographical location where the transaction is initiated, if available.'),
   time: z.string().describe('The timestamp of the transaction in ISO 8601 format, e.g., "2023-10-27T10:00:00Z".'),
   userTypicalBehavior: z.string().describe('A summary of the user\u2019s typical transaction behavior and patterns.'),
+  languagePreference: z.string().optional().describe('Optional: The user\'s preferred language for the response.'),
 });
 export type TransactionRiskExplanationInput = z.infer<typeof TransactionRiskExplanationInputSchema>;
 
@@ -49,6 +51,10 @@ Time: {{{time}}}
 
 User's Typical Behavior:
 {{{userTypicalBehavior}}}
+
+{{#if languagePreference}}
+Respond in: {{{languagePreference}}}
+{{/if}}
 
 Based on this information, determine if the transaction is potentially risky. Provide a boolean indicating if it's risky, a risk score from 0 (no risk) to 100 (very high risk), a simple explanation of why it might be risky, and a list of straightforward recommendations for the user.
 

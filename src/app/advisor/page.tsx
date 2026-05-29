@@ -1,11 +1,13 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
 import { safetySenseAdvisor } from "@/ai/flows/safety-sense-advisor-flow";
+import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Bot, User, Loader2, ArrowLeft, Globe, Send } from "lucide-react";
+import { Bot, User, Loader2, ArrowLeft, Send } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +17,10 @@ type Message = {
 };
 
 export default function AdvisorPage() {
+  const { language } = useLanguage();
   const [input, setInput] = useState("");
-  const [language, setLanguage] = useState("English");
   const [messages, setMessages] = useState<Message[]>([
-    { role: "bot", text: "Hello! I'm your GuardWise Safety Advisor. Ask me anything about online safety, banking security, or how to avoid scams. I speak multiple languages too!" }
+    { role: "bot", text: "Hello! I'm your GuardWise Safety Advisor. Ask me anything about online safety, banking security, or how to avoid scams. I'll respond in your preferred language!" }
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -61,24 +63,8 @@ export default function AdvisorPage() {
           </Link>
           <div>
             <h1 className="text-3xl font-headline font-bold">Safety Advisor</h1>
-            <p className="text-muted-foreground">Expert advice in simple words.</p>
+            <p className="text-muted-foreground">Expert advice in {language}.</p>
           </div>
-        </div>
-        <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border">
-          <Globe className="w-4 h-4 text-primary" />
-          <select 
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="bg-transparent border-none text-sm font-bold focus:ring-0 outline-none cursor-pointer"
-          >
-            <option value="English">English</option>
-            <option value="Kannada">Kannada</option>
-            <option value="Hindi">Hindi</option>
-            <option value="Spanish">Spanish</option>
-            <option value="Bengali">Bengali</option>
-            <option value="Tamil">Tamil</option>
-            <option value="Telugu">Telugu</option>
-          </select>
         </div>
       </div>
 
@@ -130,7 +116,7 @@ export default function AdvisorPage() {
             className="flex gap-3"
           >
             <Input 
-              placeholder="Ask a safety question (e.g., 'Is it safe to share my OTP?')"
+              placeholder={`Ask in ${language} (e.g., 'Is it safe to share my OTP?')`}
               className="h-16 rounded-2xl text-lg px-6 bg-muted border-none ring-1 ring-border focus-visible:ring-primary focus-visible:ring-2"
               value={input}
               onChange={(e) => setInput(e.target.value)}

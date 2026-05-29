@@ -3,13 +3,16 @@
 
 import { useState } from "react";
 import { scanLinkFraudAnalysis, ScanLinkFraudAnalysisOutput } from "@/ai/flows/scan-link-fraud-analysis";
+import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ShieldAlert, ShieldCheck, Search, Loader2, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export default function ScannerPage() {
+  const { language } = useLanguage();
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ScanLinkFraudAnalysisOutput | null>(null);
@@ -19,7 +22,10 @@ export default function ScannerPage() {
     setIsLoading(true);
     setResult(null);
     try {
-      const output = await scanLinkFraudAnalysis({ content });
+      const output = await scanLinkFraudAnalysis({ 
+        content,
+        languagePreference: language
+      });
       setResult(output);
     } catch (error) {
       console.error(error);
@@ -38,7 +44,7 @@ export default function ScannerPage() {
         </Link>
         <div>
           <h1 className="text-3xl font-headline font-bold">Link & SMS Scanner</h1>
-          <p className="text-muted-foreground">Paste any suspicious message or link below.</p>
+          <p className="text-muted-foreground">Analyzing in {language}. Paste any suspicious message below.</p>
         </div>
       </div>
 

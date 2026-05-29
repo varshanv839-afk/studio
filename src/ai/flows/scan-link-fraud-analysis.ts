@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for Scan Link Fraud Analysis.
@@ -16,6 +17,7 @@ const ScanLinkFraudAnalysisInputSchema = z.object({
     .describe(
       'The suspicious link or message content to be analyzed for fraud indicators.'
     ),
+  languagePreference: z.string().optional().describe('Optional: The user\'s preferred language for the response.'),
 });
 export type ScanLinkFraudAnalysisInput = z.infer<
   typeof ScanLinkFraudAnalysisInputSchema
@@ -55,6 +57,10 @@ Your task is to analyze the provided content (which could be a link, an SMS, or 
 
 Analyze the following content:
 Content: {{{content}}}
+
+{{#if languagePreference}}
+Respond in: {{{languagePreference}}}
+{{/if}}
 
 Based on your analysis, provide a determination of whether it is suspicious, a clear and simple reason why, and actionable advice for the user.
 `,

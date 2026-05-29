@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { explainTransactionRisk, TransactionRiskExplanationOutput } from "@/ai/flows/transaction-risk-explanation";
+import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export default function TransactionsPage() {
+  const { language } = useLanguage();
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<TransactionRiskExplanationOutput | null>(null);
   
@@ -31,7 +33,8 @@ export default function TransactionsPage() {
         recipient: formData.recipient,
         location: formData.location,
         time: new Date().toISOString(),
-        userTypicalBehavior: formData.userTypicalBehavior
+        userTypicalBehavior: formData.userTypicalBehavior,
+        languagePreference: language
       });
       setResult(output);
     } catch (error) {
@@ -51,7 +54,7 @@ export default function TransactionsPage() {
         </Link>
         <div>
           <h1 className="text-3xl font-headline font-bold">Transaction Watcher</h1>
-          <p className="text-muted-foreground text-lg">AI monitoring for unusual payment patterns.</p>
+          <p className="text-muted-foreground text-lg">AI monitoring for unusual payment patterns in {language}.</p>
         </div>
       </div>
 

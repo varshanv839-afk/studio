@@ -1,12 +1,18 @@
 
+'use client';
+
 import { Navigation, MobileNav } from "@/components/Navigation";
 import { StatusIndicator } from "@/components/StatusIndicator";
+import { useLanguage, type Language } from "@/context/LanguageContext";
+import { Globe } from "lucide-react";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { language, setLanguage } = useLanguage();
+
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       <Navigation />
@@ -22,6 +28,22 @@ export default function DashboardLayout({
             <h2 className="text-sm font-medium text-muted-foreground">Security Center</h2>
           </div>
           <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border">
+              <Globe className="w-4 h-4 text-primary" />
+              <select 
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
+                className="bg-transparent border-none text-sm font-bold focus:ring-0 outline-none cursor-pointer"
+              >
+                <option value="English">English</option>
+                <option value="Kannada">Kannada</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Bengali">Bengali</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Telugu">Telugu</option>
+              </select>
+            </div>
             <StatusIndicator />
             <div className="w-10 h-10 bg-muted rounded-full overflow-hidden border border-border">
               <img src="https://picsum.photos/seed/user1/100/100" alt="Avatar" className="w-full h-full object-cover" />
