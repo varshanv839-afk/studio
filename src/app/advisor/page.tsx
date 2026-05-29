@@ -10,20 +10,20 @@ import { Card } from "@/components/ui/card";
 import { Bot, User, Loader2, ArrowLeft, Send } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-
-type Message = {
-  role: "user" | "bot";
-  text: string;
-};
+import { useFirestore, useCollection } from "@/firebase";
+import { collection, addDoc, query, orderBy, limit } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 export default function AdvisorPage() {
   const { language } = useLanguage();
+  const db = useFirestore();
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<Message[]>([
-    { role: "bot", text: "Hello! I'm your GuardWise Safety Advisor. Ask me anything about online safety, banking security, or how to avoid scams. I'll respond in your preferred language!" }
-  ]);
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const messagesQuery = db ? query(collection(db, 'advisor_messages'), orderBy('timestamp', 'asc'), limit(50)) : null;
+  const { data: messages } = useCollection(messagesQuery);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -32,11 +32,26 @@ export default function AdvisorPage() {
   }, [messages, isTyping]);
 
   async function handleSend() {
-    if (!input.trim() || isTyping) return;
+    if (!input.trim() || isTyping || !db) return;
     
     const userMsg = input;
     setInput("");
-    setMessages(prev => [...prev, { role: "user", text: userMsg }]);
+
+    // Optimistically save user message to Firestore
+    const userMsgData = { 
+      role: "user" as const, 
+      text: userMsg, 
+      timestamp: new Date().toISOString() 
+    };
+    
+    addDoc(collection(db, 'advisor_messages'), userMsgData).catch(async (e) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: 'advisor_messages',
+        operation: 'create',
+        requestResourceData: userMsgData
+      }));
+    });
+
     setIsTyping(true);
 
     try {
@@ -44,9 +59,27 @@ export default function AdvisorPage() {
         question: userMsg, 
         languagePreference: language 
       });
-      setMessages(prev => [...prev, { role: "bot", text: response.advice }]);
+
+      const botMsgData = { 
+        role: "bot" as const, 
+        text: response.advice, 
+        timestamp: new Date().toISOString() 
+      };
+      
+      addDoc(collection(db, 'advisor_messages'), botMsgData).catch(async (e) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'advisor_messages',
+          operation: 'create',
+          requestResourceData: botMsgData
+        }));
+      });
     } catch (error) {
-      setMessages(prev => [...prev, { role: "bot", text: "I'm sorry, I'm having a little trouble connecting. Please try again in a moment." }]);
+      const errorMsgData = { 
+        role: "bot" as const, 
+        text: "I'm sorry, I'm having a little trouble connecting. Please try again in a moment.", 
+        timestamp: new Date().toISOString() 
+      };
+      addDoc(collection(db, 'advisor_messages'), errorMsgData);
     } finally {
       setIsTyping(false);
     }
@@ -73,9 +106,9 @@ export default function AdvisorPage() {
           ref={scrollRef}
           className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth"
         >
-          {messages.map((msg, i) => (
+          {messages?.map((msg: any, i: number) => (
             <div 
-              key={i} 
+              key={msg.id || i} 
               className={cn(
                 "flex gap-4 max-w-[85%]",
                 msg.role === "user" ? "ml-auto flex-row-reverse" : ""
@@ -97,6 +130,16 @@ export default function AdvisorPage() {
               </div>
             </div>
           ))}
+          {(!messages || messages.length === 0) && !isTyping && (
+             <div className="flex gap-4 max-w-[85%]">
+                <div className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+                  <Bot className="w-6 h-6" />
+                </div>
+                <div className="bg-muted p-5 rounded-3xl rounded-tl-none border border-border">
+                  Hello! I'm your GuardWise Safety Advisor. Ask me anything about online safety, banking security, or how to avoid scams.
+                </div>
+             </div>
+          )}
           {isTyping && (
             <div className="flex gap-4 max-w-[85%]">
               <div className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">

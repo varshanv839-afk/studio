@@ -10,15 +10,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ShieldAlert, ShieldCheck, Search, Loader2, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useFirestore } from "@/firebase";
+import { collection, addDoc } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 export default function ScannerPage() {
   const { language } = useLanguage();
+  const db = useFirestore();
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ScanLinkFraudAnalysisOutput | null>(null);
 
   async function handleScan() {
-    if (!content.trim()) return;
+    if (!content.trim() || !db) return;
     setIsLoading(true);
     setResult(null);
     try {
@@ -27,6 +32,25 @@ export default function ScannerPage() {
         languagePreference: language
       });
       setResult(output);
+
+      // Save to logs in Firestore
+      const logData = {
+        title: content.substring(0, 30) + (content.length > 30 ? "..." : ""),
+        type: "Link",
+        timestamp: new Date().toISOString(),
+        status: output.isSuspicious ? "Dangerous" : "Safe",
+        risk: output.isSuspicious ? 85 : 5,
+        details: output.reasoning
+      };
+
+      addDoc(collection(db, 'logs'), logData).catch(async (e) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'logs',
+          operation: 'create',
+          requestResourceData: logData
+        }));
+      });
+
     } catch (error) {
       console.error(error);
     } finally {
@@ -119,11 +143,6 @@ export default function ScannerPage() {
                 {result.actionableAdvice}
               </p>
             </div>
-            {result.isSuspicious && (
-              <Button variant="destructive" className="w-full h-12 rounded-xl font-bold">
-                Report This Link
-              </Button>
-            )}
           </CardContent>
         </Card>
       )}

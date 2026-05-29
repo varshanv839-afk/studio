@@ -1,0 +1,43 @@
+
+{
+  "entities": {
+    "SecurityLog": {
+      "title": "Security Log",
+      "description": "A record of a security scan or transaction check.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["Link", "SMS", "Transaction", "Auto-scan"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Safe", "Suspicious", "Dangerous"] },
+        "risk": { "type": "number" },
+        "details": { "type": "string" }
+      },
+      "required": ["title", "type", "timestamp", "status", "risk"]
+    },
+    "AdvisorMessage": {
+      "title": "Advisor Message",
+      "description": "A message in the Safety Advisor chat.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "bot"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "role", "timestamp"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/logs/{logId}": {
+      "schema": "SecurityLog",
+      "description": "Collection of security threat and activity logs."
+    },
+    "/advisor_messages/{messageId}": {
+      "schema": "AdvisorMessage",
+      "description": "History of messages exchanged with the Safety Advisor."
+    }
+  }
+}

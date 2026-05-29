@@ -10,9 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ShieldCheck, AlertTriangle, ArrowLeft, Loader2, DollarSign, User, MapPin } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useFirestore } from "@/firebase";
+import { collection, addDoc } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 export default function TransactionsPage() {
   const { language } = useLanguage();
+  const db = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<TransactionRiskExplanationOutput | null>(null);
   
@@ -20,10 +25,11 @@ export default function TransactionsPage() {
     amount: "500",
     recipient: "Gifts World Inc",
     location: "Global Online",
-    userTypicalBehavior: "User usually spends small amounts ($10-$50) on groceries and utilities in Seattle. No history of large online gift purchases."
+    userTypicalBehavior: "User usually spends small amounts ($10-$50) on groceries and utilities. No history of large online gift purchases."
   });
 
   async function handleCheck() {
+    if (!db) return;
     setIsLoading(true);
     setResult(null);
     try {
@@ -37,6 +43,25 @@ export default function TransactionsPage() {
         languagePreference: language
       });
       setResult(output);
+
+      // Save to logs
+      const logData = {
+        title: `Payment to ${formData.recipient}`,
+        type: "Transaction",
+        timestamp: new Date().toISOString(),
+        status: output.isRisky ? "Suspicious" : "Safe",
+        risk: output.riskScore ?? (output.isRisky ? 60 : 5),
+        details: output.explanation
+      };
+
+      addDoc(collection(db, 'logs'), logData).catch(async (e) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: 'logs',
+          operation: 'create',
+          requestResourceData: logData
+        }));
+      });
+
     } catch (error) {
       console.error(error);
     } finally {
@@ -152,12 +177,12 @@ export default function TransactionsPage() {
                   </div>
                   {result.isRisky ? <AlertTriangle className="text-destructive w-8 h-8" /> : <ShieldCheck className="text-primary w-8 h-8" />}
                 </div>
-                <CardTitle className="text-3xl font-headline">
+                <h3 className="text-3xl font-headline font-bold">
                   {result.isRisky ? "Suspicious Activity" : "Secure Pattern"}
-                </CardTitle>
-                <CardDescription className="text-lg text-foreground/80 mt-2">
+                </h3>
+                <p className="text-lg text-foreground/80 mt-2">
                   {result.explanation}
-                </CardDescription>
+                </p>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="bg-background/50 p-6 rounded-2xl border border-border">
@@ -173,11 +198,6 @@ export default function TransactionsPage() {
                     ))}
                   </ul>
                 </div>
-                {result.isRisky && (
-                  <Button variant="destructive" className="w-full h-14 rounded-xl text-lg font-bold">
-                    STOP & REPORT PAYMENT
-                  </Button>
-                )}
               </CardContent>
             </Card>
           )}

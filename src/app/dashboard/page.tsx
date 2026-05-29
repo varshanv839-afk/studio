@@ -2,24 +2,31 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, ShieldAlert, TrendingUp, Search, MessageSquare, Lock } from "lucide-react";
+import { ShieldCheck, ShieldAlert, TrendingUp, Search, MessageSquare, Lock, Clock } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 import { translations } from "@/lib/translations";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { formatDistanceToNow } from "date-fns";
 
 export default function DashboardPage() {
   const { language } = useLanguage();
+  const db = useFirestore();
   const t = (key: keyof typeof translations['English']) => translations[language]?.[key] || translations['English'][key];
   
+  const logsQuery = db ? query(collection(db, 'logs'), orderBy('timestamp', 'desc'), limit(5)) : null;
+  const { data: logs, loading } = useCollection(logsQuery);
+
   const safetyScore = 92;
 
   return (
     <div className="max-w-6xl mx-auto space-y-10">
       <div className="space-y-2">
         <h1 className="text-4xl font-headline font-bold tracking-tight">{t('welcome')}</h1>
-        <p className="text-muted-foreground text-lg">Your digital world is safe. We've scanned 12 threats in the last 24 hours.</p>
+        <p className="text-muted-foreground text-lg">Your digital world is safe. We've scanned {logs?.length || 0} threats in the last 24 hours.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -95,24 +102,37 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
-              {[
-                { time: "2 mins ago", label: "Link Scanned", desc: "bit.ly/claim-prize...", result: "Dangerous", icon: ShieldAlert, color: "text-destructive" },
-                { time: "1 hour ago", label: "Auto-scan", desc: "Incoming message from unknown", result: "Safe", icon: ShieldCheck, color: "text-primary" }
-              ].map((log, i) => (
-                <div key={i} className="flex gap-4 items-start">
-                  <div className={cn("mt-1 p-2 rounded-lg bg-muted", log.color)}>
-                    <log.icon className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center mb-1">
-                      <p className="font-bold">{log.label}</p>
-                      <span className="text-xs text-muted-foreground">{log.time}</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-1">{log.desc}</p>
-                    <span className={cn("text-xs font-bold uppercase", log.color)}>{log.result}</span>
-                  </div>
+              {loading ? (
+                <div className="flex justify-center py-10">
+                  <Clock className="w-6 h-6 animate-spin text-muted-foreground" />
                 </div>
-              ))}
+              ) : logs && logs.length > 0 ? (
+                logs.map((log: any) => (
+                  <div key={log.id} className="flex gap-4 items-start">
+                    <div className={cn(
+                      "mt-1 p-2 rounded-lg bg-muted",
+                      log.status === "Safe" ? "text-primary" : "text-destructive"
+                    )}>
+                      {log.status === "Safe" ? <ShieldCheck className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-center mb-1">
+                        <p className="font-bold">{log.title}</p>
+                        <span className="text-xs text-muted-foreground">
+                          {log.timestamp ? formatDistanceToNow(new Date(log.timestamp), { addSuffix: true }) : ''}
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-1">{log.type}</p>
+                      <span className={cn(
+                        "text-xs font-bold uppercase",
+                        log.status === "Safe" ? "text-primary" : "text-destructive"
+                      )}>{log.status}</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-center py-10 text-muted-foreground">No recent logs found.</p>
+              )}
             </div>
             <Link href="/vault">
               <Button variant="link" className="w-full mt-6 text-primary font-bold">{t('vault')}</Button>
@@ -126,7 +146,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-4">
              <div className="aspect-video rounded-2xl overflow-hidden relative group">
-                <img src="https://picsum.photos/seed/safety1/800/450" alt="Tip" className="w-full h-full object-cover" />
+                <img src="https://picsum.photos/seed/safety1/800/450" alt="Tip" className="w-full h-full object-cover" data-ai-hint="security advice" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
                   <div>
                     <h4 className="text-xl font-bold text-white mb-2">How to spot a fake Bank SMS</h4>
