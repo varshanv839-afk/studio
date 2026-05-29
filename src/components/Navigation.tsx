@@ -14,18 +14,22 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const navItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Link Scanner", href: "/scanner", icon: Search },
-  { name: "Security Advisor", href: "/advisor", icon: MessageSquare },
-  { name: "Transactions", href: "/transactions", icon: ShieldCheck },
-  { name: "History Vault", href: "/vault", icon: History },
-  { name: "Safety Tips", href: "/tips", icon: BookOpen },
-];
+import { useLanguage } from "@/context/LanguageContext";
+import { translations } from "@/lib/translations";
 
 export function Navigation() {
   const pathname = usePathname();
+  const { language } = useLanguage();
+  const t = (key: keyof typeof translations['English']) => translations[language]?.[key] || translations['English'][key];
+
+  const navItems = [
+    { name: t('dashboard'), href: "/dashboard", icon: LayoutDashboard },
+    { name: t('linkScanner'), href: "/scanner", icon: Search },
+    { name: t('securityAdvisor'), href: "/advisor", icon: MessageSquare },
+    { name: t('transactions'), href: "/transactions", icon: ShieldCheck },
+    { name: t('vault'), href: "/vault", icon: History },
+    { name: t('tips'), href: "/tips", icon: BookOpen },
+  ];
 
   return (
     <div className="w-64 bg-card border-r border-border h-screen flex flex-col sticky top-0 shrink-0 hidden md:flex">
@@ -65,7 +69,7 @@ export function Navigation() {
           className="flex items-center justify-center gap-2 w-full py-4 bg-destructive text-destructive-foreground rounded-xl font-bold hover:bg-destructive/90 transition-colors shadow-lg shadow-destructive/20 active:scale-95"
         >
           <AlertTriangle className="w-5 h-5" />
-          REPORT SCAM
+          {t('reportScam')}
         </Link>
       </div>
     </div>
@@ -74,11 +78,21 @@ export function Navigation() {
 
 export function MobileNav() {
   const pathname = usePathname();
+  const { language } = useLanguage();
+  const t = (key: keyof typeof translations['English']) => translations[language]?.[key] || translations['English'][key];
+
+  const navItems = [
+    { name: t('dashboard'), href: "/dashboard", icon: LayoutDashboard },
+    { name: t('linkScanner'), href: "/scanner", icon: Search },
+    { name: t('securityAdvisor'), href: "/advisor", icon: MessageSquare },
+    { name: t('transactions'), href: "/transactions", icon: ShieldCheck },
+    { name: t('vault'), href: "/vault", icon: History },
+  ];
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 px-2 py-2">
       <div className="flex justify-around items-center">
-        {navItems.slice(0, 5).map((item) => {
+        {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link

@@ -4,6 +4,7 @@
 import { Navigation, MobileNav } from "@/components/Navigation";
 import { StatusIndicator } from "@/components/StatusIndicator";
 import { useLanguage, type Language } from "@/context/LanguageContext";
+import { translations } from "@/lib/translations";
 import { Globe } from "lucide-react";
 
 export default function DashboardLayout({
@@ -12,6 +13,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { language, setLanguage } = useLanguage();
+  const t = (key: keyof typeof translations['English']) => translations[language]?.[key] || translations['English'][key];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -25,7 +27,7 @@ export default function DashboardLayout({
             <span className="font-headline font-bold text-lg">GuardWise</span>
           </div>
           <div className="hidden md:block">
-            <h2 className="text-sm font-medium text-muted-foreground">Security Center</h2>
+            <h2 className="text-sm font-medium text-muted-foreground">{t('securityCenter')}</h2>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border">
