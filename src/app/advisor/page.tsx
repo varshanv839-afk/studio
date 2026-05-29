@@ -72,9 +72,12 @@ export default function AdvisorPage() {
             className="bg-transparent border-none text-sm font-bold focus:ring-0 outline-none cursor-pointer"
           >
             <option value="English">English</option>
+            <option value="Kannada">Kannada</option>
             <option value="Hindi">Hindi</option>
             <option value="Spanish">Spanish</option>
             <option value="Bengali">Bengali</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Telugu">Telugu</option>
           </select>
         </div>
       </div>
