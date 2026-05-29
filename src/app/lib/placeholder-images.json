@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "otp-scam",
+      "description": "Visual guide for OTP safety",
+      "imageUrl": "https://picsum.photos/seed/cyber1/600/400",
+      "imageHint": "security lock"
+    },
+    {
+      "id": "qr-code-scam",
+      "description": "Beware of fake QR codes",
+      "imageUrl": "https://picsum.photos/seed/cyber2/600/400",
+      "imageHint": "qr code"
+    },
+    {
+      "id": "safe-banking",
+      "description": "Practicing safe online banking",
+      "imageUrl": "https://picsum.photos/seed/cyber3/600/400",
+      "imageHint": "bank building"
+    },
+    {
+      "id": "phishing-link",
+      "description": "Identifying fake links",
+      "imageUrl": "https://picsum.photos/seed/cyber4/600/400",
+      "imageHint": "fishing hook"
+    }
+  ]
+}
